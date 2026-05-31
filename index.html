@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>给你的邀请函</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700;800&family=Zen+Maru+Gothic:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2a2320;
+    --sea:#3a7d8c;
+    --sea-deep:#1f5563;
+    --foam:#8cbecb;
+    --rose:#e08a72;
+    --rose-deep:#cf6e54;
+    --gold:#cf9a52;
+    --cream:#fdf8f0;
+    --paper:#fcf4ea;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;overflow:hidden;}
+  body{
+    font-family:'Zen Maru Gothic',sans-serif;
+    color:var(--ink);
+    background:#11343d;
+    -webkit-font-smoothing:antialiased;
+  }
+  .deck{
+    height:100dvh;width:100%;
+    overflow-y:scroll;scroll-snap-type:y mandatory;
+    scroll-behavior:smooth;
+  }
+  .deck::-webkit-scrollbar{display:none;}
+  .deck{-ms-overflow-style:none;scrollbar-width:none;}
+  .slide{
+    height:100dvh;width:100%;
+    scroll-snap-align:start;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    padding:48px 30px;position:relative;text-align:center;
+    overflow:hidden;
+  }
+  .s1{background:
+      radial-gradient(circle at 75% 15%, rgba(224,138,114,.35), transparent 50%),
+      radial-gradient(circle at 15% 90%, rgba(140,190,203,.4), transparent 50%),
+      var(--paper);}
+  .s2{background:linear-gradient(160deg,#f6ede0,#fdf8f0);}
+  .s3{background:linear-gradient(160deg,#e9f0f1,#fcf4ea);}
+  .s4{background:linear-gradient(180deg,#f9ddd0,#f5e9dc);}
+  .s5{background:linear-gradient(180deg,#1f5563,#11343d);}
+  .s6{background:
+      radial-gradient(circle at 50% 20%, rgba(207,154,82,.25), transparent 60%),
+      linear-gradient(180deg,#15414d,#0d2b33);}
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.3,1);}
+  .slide.in .reveal{opacity:1;transform:none;}
+  .slide.in .reveal:nth-child(2){transition-delay:.1s;}
+  .slide.in .reveal:nth-child(3){transition-delay:.2s;}
+  .slide.in .reveal:nth-child(4){transition-delay:.3s;}
+  .slide.in .reveal:nth-child(5){transition-delay:.4s;}
+  .seal{
+    width:64px;height:64px;border-radius:50%;
+    background:linear-gradient(135deg,var(--rose),var(--rose-deep));
+    color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 12px 28px -10px rgba(207,110,84,.7);margin-bottom:26px;
+  }
+  .eyebrow{font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--sea);font-weight:700;}
+  .s5 .eyebrow,.s6 .eyebrow{color:var(--foam);}
+  h1{font-family:'Shippori Mincho',serif;font-weight:800;color:var(--sea-deep);}
+  .s1 h1{font-size:40px;line-height:1.32;margin-top:14px;}
+  .s1 h1 .em{color:var(--rose-deep);}
+  .invite-text{
+    font-size:17px;line-height:2;color:var(--ink);max-width:340px;margin-top:22px;
+  }
+  .invite-text .hi{font-family:'Shippori Mincho',serif;font-size:20px;color:var(--rose-deep);font-weight:700;}
+  .step-ic{font-size:46px;margin-bottom:8px;}
+  .step-no{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;color:var(--gold);letter-spacing:.1em;}
+  .step-t{font-family:'Shippori Mincho',serif;font-size:30px;font-weight:700;color:var(--sea-deep);margin:6px 0 14px;}
+  .s5 .step-t{color:#fff;}
+  .step-d{font-size:15.5px;line-height:1.9;color:var(--ink);opacity:.85;max-width:330px;}
+  .s5 .step-d{color:#eaf3f4;opacity:.92;}
+  .step-time{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold);margin-top:18px;letter-spacing:.05em;}
+  .ticket-wrap{perspective:1000px;width:100%;max-width:360px;}
+  .ticket{
+    background:linear-gradient(135deg,#fefaf3,#fbf0e2);
+    border-radius:18px;overflow:hidden;
+    box-shadow:0 24px 50px -20px rgba(0,0,0,.6);
+  }
+  .ticket-top{
+    background:linear-gradient(135deg,var(--sea-deep),var(--sea));
+    color:#fff;padding:20px 22px;text-align:left;position:relative;
+  }
+  .ticket-top .brand{font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:.28em;text-transform:uppercase;opacity:.85;}
+  .ticket-top .ship{font-family:'Shippori Mincho',serif;font-size:25px;font-weight:700;margin-top:3px;}
+  .ticket-top .tag{font-size:12px;opacity:.85;margin-top:2px;}
+  .ticket-top::after{
+    content:"";position:absolute;left:0;right:0;bottom:-11px;height:22px;
+    background:radial-gradient(circle at 11px 0, transparent 0 11px, var(--sea) 11px) repeat-x;
+    background-size:22px 22px;
+  }
+  .perf{position:relative;height:1px;margin:0 16px;border-top:2px dashed rgba(42,35,32,.22);}
+  .perf::before,.perf::after{
+    content:"";position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;background:#0d2b33;
+  }
+  .perf::before{left:-27px;}
+  .perf::after{right:-27px;}
+  .ticket-body{padding:20px 22px 8px;text-align:left;}
+  .row{display:flex;justify-content:space-between;gap:14px;margin-bottom:14px;}
+  .field{flex:1;}
+  .field .k{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:700;}
+  .field .v{font-family:'Shippori Mincho',serif;font-size:16px;font-weight:700;color:var(--sea-deep);margin-top:2px;}
+  .field .v.big{font-size:19px;}
+  .ticket-foot{
+    padding:14px 22px 22px;text-align:left;
+    display:flex;justify-content:space-between;align-items:flex-end;
+  }
+  .guest .k{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:700;}
+  .guest .name{
+    font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:600;
+    color:var(--rose-deep);letter-spacing:.06em;line-height:1;margin-top:4px;
+  }
+  .barcode{display:flex;gap:2px;align-items:flex-end;height:34px;}
+  .barcode i{width:2px;background:var(--ink);opacity:.75;}
+  .closing{
+    font-family:'Shippori Mincho',serif;font-size:17px;color:#f4e6d8;
+    margin-top:30px;line-height:2;
+  }
+  .closing .heart{color:var(--rose);font-size:20px;}
+  .hint{
+    position:absolute;bottom:26px;left:50%;transform:translateX(-50%);
+    font-size:11px;letter-spacing:.2em;color:var(--sea);opacity:.6;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+  }
+  .s5 .hint,.s6 .hint{color:var(--foam);}
+  .hint .arrow{width:18px;height:18px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);animation:bob 1.6s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:rotate(45deg) translate(0,0);opacity:.4;}50%{transform:rotate(45deg) translate(3px,3px);opacity:1;}}
+  .dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:9px;}
+  .dots b{width:7px;height:7px;border-radius:50%;background:rgba(127,127,127,.35);transition:.3s;}
+  .dots b.on{background:var(--rose-deep);transform:scale(1.4);}
+</style>
+</head>
+<body>
+<div class="dots" id="dots"></div>
+<div class="deck" id="deck">
+  <section class="slide s1">
+    <div class="seal reveal">✉</div>
+    <div class="eyebrow reveal">An Invitation</div>
+    <h1 class="reveal">我们的纪念日<br><span class="em">老派</span>约会</h1>
+    <div class="reveal" style="font-family:'Cormorant Garamond',serif;font-size:21px;color:var(--gold);letter-spacing:.12em;margin-top:14px;">6月1日　周一</div>
+    <p class="invite-text reveal"><span class="hi">亲爱的，</span><br>我们来场老派约会吧——<br>海边吃饭、游戏厅、看夕阳、坐船。<br>你什么都不用管，跟着我就行。</p>
+    <div class="hint"><span>往上滑</span><span class="arrow"></span></div>
+  </section>
+  <section class="slide s2">
+    <div class="step-ic reveal">🍴</div>
+    <div class="step-no reveal">Stop One</div>
+    <div class="step-t reveal">海边吃饭</div>
+    <p class="step-d reveal">中午碰头，先找个正对彩虹桥的位子，慢悠悠吃顿饭，给这一天开个头。</p>
+    <div class="step-time reveal">12:00 noon</div>
+    <div class="hint"><span class="arrow"></span></div>
+  </section>
+  <section class="slide s3">
+    <div class="step-ic reveal">🎮</div>
+    <div class="step-no reveal">Stop Two</div>
+    <div class="step-t reveal">游戏厅</div>
+    <p class="step-d reveal">最经典的老派约会项目。夹娃娃、投篮、大头贴、比谁赢——躲开大太阳，就在里面赖一下午。</p>
+    <div class="step-time reveal">afternoon</div>
+    <div class="hint"><span class="arrow"></span></div>
+  </section>
+  <section class="slide s4">
+    <div class="step-ic reveal">🌇</div>
+    <div class="step-no reveal">Stop Three</div>
+    <div class="step-t reveal">看夕阳</div>
+    <p class="step-d reveal">天凉下来，去海边找张长椅坐着吹吹风，看彩虹桥慢慢亮起来，看太阳落进海里。</p>
+    <div class="step-time reveal">golden hour</div>
+    <div class="hint"><span class="arrow"></span></div>
+  </section>
+  <section class="slide s5">
+    <div class="step-ic reveal">🚢</div>
+    <div class="step-no reveal">Finale</div>
+    <div class="step-t reveal">坐船</div>
+    <p class="step-d reveal">回到去年那条船，在东京湾上吃晚饭、看夜景，慢慢飘到夜里。</p>
+    <div class="step-time reveal">19:00 — 21:30</div>
+    <div class="hint"><span>最后一张 ↓</span><span class="arrow"></span></div>
+  </section>
+  <section class="slide s6">
+    <div class="eyebrow reveal" style="margin-bottom:18px;">Your Boarding Pass</div>
+    <div class="ticket-wrap reveal">
+      <div class="ticket">
+        <div class="ticket-top">
+          <div class="brand">Tokyo Bay · Cruising Restaurant</div>
+          <div class="ship">Symphony 晚餐巡航</div>
+          <div class="tag">Dinner Cruise · 东京湾</div>
+        </div>
+        <div class="perf"></div>
+        <div class="ticket-body">
+          <div class="row">
+            <div class="field"><div class="k">Date 日期</div><div class="v big">6月1日 周一</div></div>
+            <div class="field"><div class="k">Boarding 登船</div><div class="v big">19:00</div></div>
+          </div>
+          <div class="row">
+            <div class="field"><div class="k">Pier 码头</div><div class="v">日の出桟橋</div></div>
+            <div class="field"><div class="k">Meet 集合</div><div class="v">12:00 台场站</div></div>
+          </div>
+        </div>
+        <div class="ticket-foot">
+          <div class="guest">
+            <div class="k">Guest 乘客</div>
+            <div class="name">Y.J</div>
+          </div>
+          <div class="barcode" id="bars"></div>
+        </div>
+      </div>
+    </div>
+    <p class="closing reveal">座位只留了一个，是你的。<br>等你哦 <span class="heart">♥</span></p>
+  </section>
+</div>
+<script>
+  const bars=document.getElementById('bars');
+  let bw='';for(let i=0;i<26;i++){bw+=`<i style="height:${18+Math.random()*16}px"></i>`;}
+  bars.innerHTML=bw;
+  const slides=[...document.querySelectorAll('.slide')];
+  const dotsBox=document.getElementById('dots');
+  slides.forEach((_,i)=>{const b=document.createElement('b');if(i===0)b.className='on';dotsBox.appendChild(b);});
+  const dots=[...dotsBox.children];
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      const idx=slides.indexOf(e.target);
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        dots.forEach((d,i)=>d.classList.toggle('on',i===idx));
+      }
+    });
+  },{threshold:.55});
+  slides.forEach(s=>io.observe(s));
+</script>
+</body>
+</html>
